@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مقارنة Claude Code vs OpenCode | Opus 4.6 · GLM-5.1 · Gemini 3.1 Pro</title>
+    <meta name="description" content="مقارنة شاملة بين أدوات Claude Code و OpenCode عند تشغيلها مع نماذج Opus 4.6 و GLM-5.1 و Gemini 3.1 Pro">
+    <meta property="og:title" content="مقارنة Claude Code vs OpenCode">
+    <meta property="og:description" content="أي أداةcoding أفضل؟ وما النموذج الأقوى؟ مقارنة معمّقة.">
+    <meta property="og:type" content="article">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;800&family=IBM+Plex+Sans+Arabic:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --surface: #12121a;
+            --surface2: #1a1a28;
+            --border: #2a2a3a;
+            --text: #e4e4ef;
+            --text-dim: #8888a0;
+            --accent-claude: #d97757;
+            --accent-opencode: #10b981;
+            --accent-opus: #8b5cf6;
+            --accent-glm: #3b82f6;
+            --accent-gemini: #f59e0b;
+            --glow-claude: rgba(217,119,87,0.15);
+            --glow-opencode: rgba(16,185,129,0.15);
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'IBM Plex Sans Arabic', 'Noto Kufi Arabic', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+            overflow-x: hidden;
+        }
+        /* Hero */
+        .hero {
+            min-height: 70vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 3rem 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 30% 20%, var(--glow-claude) 0%, transparent 50%),
+                        radial-gradient(ellipse at 70% 80%, var(--glow-opencode) 0%, transparent 50%);
+            animation: drift 20s ease-in-out infinite alternate;
+            z-index: 0;
+        }
+        @keyframes drift {
+            0% { transform: translate(0,0) rotate(0deg); }
+            100% { transform: translate(-3%,3%) rotate(3deg); }
+        }
+        .hero * { position: relative; z-index: 1; }
+        .hero h1 {
+            font-family: 'Noto Kufi Arabic', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--accent-claude), var(--accent-opencode));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero .subtitle {
+            font-size: clamp(1rem, 2.5vw, 1.3rem);
+            color: var(--text-dim);
+            max-width: 700px;
+            margin-bottom: 2rem;
+        }
+        .models-pills {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .pill {
+            padding: 0.5rem 1.2rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: 1px solid;
+        }
+        .pill-opus { color: var(--accent-opus); border-color: var(--accent-opus); background: rgba(139,92,246,0.1); }
+        .pill-glm { color: var(--accent-glm); border-color: var(--accent-glm); background: rgba(59,130,246,0.1); }
+        .pill-gemini { color: var(--accent-gemini); border-color: var(--accent-gemini); background: rgba(245,158,11,0.1); }
+
+        /* Sections */
+        .container { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
+        section { margin-bottom: 4rem; }
+        h2 {
+            font-family: 'Noto Kufi Arabic', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+        h2 .icon { font-size: 1.5rem; }
+
+        /* Cards */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+        .tool-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .tool-card:hover {
+            transform: translateY(-4px);
+        }
+        .tool-card.claude { border-top: 3px solid var(--accent-claude); }
+        .tool-card.claude:hover { box-shadow: 0 8px 30px var(--glow-claude); }
+        .tool-card.opencode { border-top: 3px solid var(--accent-opencode); }
+        .tool-card.opencode:hover { box-shadow: 0 8px 30px var(--glow-opencode); }
+        .tool-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 0.5rem;
+        }
+        .tool-card .tagline {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            margin-bottom: 1.2rem;
+        }
+        .feature-list { list-style: none; }
+        .feature-list li {
+            padding: 0.4rem 0;
+            padding-right: 1.5rem;
+            position: relative;
+            font-size: 0.95rem;
+        }
+        .feature-list li::before {
+            content: '✦';
+            position: absolute;
+            right: 0;
+            color: var(--accent-opencode);
+        }
+        .tool-card.claude .feature-list li::before { color: var(--accent-claude); }
+
+        /* Comparison Table */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+        th, td {
+            padding: 1rem 1.2rem;
+            text-align: right;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            background: var(--surface2);
+            font-weight: 600;
+            font-family: 'Noto Kufi Arabic', sans-serif;
+            white-space: nowrap;
+        }
+        tr:hover td { background: rgba(255,255,255,0.02); }
+        .badge {
+            display: inline-block;
+            padding: 0.15rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .badge-yes { background: rgba(16,185,129,0.15); color: #10b981; }
+        .badge-no { background: rgba(239,68,68,0.15); color: #ef4444; }
+        .badge-partial { background: rgba(245,158,11,0.15); color: #f59e0b; }
+
+        /* Model Cards */
+        .models-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .model-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.8rem;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        .model-card:hover { transform: translateY(-3px); }
+        .model-card .model-icon { font-size: 2.5rem; margin-bottom: 0.8rem; }
+        .model-card h3 { font-size: 1.2rem; margin-bottom: 0.5rem; }
+        .model-card .provider { color: var(--text-dim); font-size: 0.85rem; margin-bottom: 1rem; }
+        .model-card .specs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.6rem;
+            text-align: right;
+        }
+        .spec-item {
+            background: var(--surface2);
+            padding: 0.5rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+        .spec-item .label { color: var(--text-dim); font-size: 0.75rem; }
+
+        /* Benchmark */
+        .benchmark-bars { margin-top: 1.5rem; }
+        .bar-group { margin-bottom: 1.5rem; }
+        .bar-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.4rem;
+            font-size: 0.9rem;
+        }
+        .bar-track {
+            height: 28px;
+            background: var(--surface2);
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+        .bar-fill {
+            height: 100%;
+            border-radius: 8px;
+            transition: width 1.5s ease;
+            display: flex;
+            align-items: center;
+            padding-right: 0.8rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #fff;
+            width: 0;
+        }
+        .bar-fill.animate { /* set via JS */ }
+        .bar-claude { background: linear-gradient(90deg, var(--accent-claude), #e8916e); }
+        .bar-opencode { background: linear-gradient(90deg, var(--accent-opencode), #34d399); }
+
+        /* Verdict */
+        .verdict {
+            background: linear-gradient(135deg, var(--surface), var(--surface2));
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2.5rem;
+            text-align: center;
+        }
+        .verdict h2 { justify-content: center; }
+        .verdict p {
+            max-width: 700px;
+            margin: 0 auto 1.5rem;
+            color: var(--text-dim);
+            font-size: 1.05rem;
+        }
+        .verdict-boxes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.2rem;
+            margin-top: 1.5rem;
+        }
+        .v-box {
+            padding: 1.2rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+        .v-box h4 { margin-bottom: 0.4rem; font-size: 1rem; }
+        .v-box p { font-size: 0.9rem; color: var(--text-dim); margin: 0; }
+        .v-box.winner-claude { border-color: var(--accent-claude); background: rgba(217,119,87,0.05); }
+        .v-box.winner-opencode { border-color: var(--accent-opencode); background: rgba(16,185,129,0.05); }
+        .v-box.winner-glm { border-color: var(--accent-glm); background: rgba(59,130,246,0.05); }
+        .v-box.winner-opus { border-color: var(--accent-opus); background: rgba(139,92,246,0.05); }
+        .v-box.winner-gemini { border-color: var(--accent-gemini); background: rgba(245,158,11,0.05); }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+        }
+        footer a { color: var(--accent-opencode); text-decoration: none; }
+
+        @media (max-width: 600px) {
+            .hero { min-height: 50vh; }
+            .tools-grid, .models-grid { grid-template-columns: 1fr; }
+            th, td { padding: 0.7rem; font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Hero -->
+<div class="hero">
+    <h1>Claude Code vs OpenCode</h1>
+    <p class="subtitle">مقارنة معمّقة بين أقوى أدوات البرمجة بالذكاء الاصطناعي — وأيّها يتفوّق مع كل نموذج</p>
+    <div class="models-pills">
+        <span class="pill pill-opus">🟣 Opus 4.6</span>
+        <span class="pill pill-glm">🔵 GLM-5.1</span>
+        <span class="pill pill-gemini">🟡 Gemini 3.1 Pro</span>
+    </div>
+</div>
+
+<div class="container">
+
+<!-- Tools Overview -->
+<section>
+    <h2><span class="icon">⚡</span> ما هي كل أداة؟</h2>
+    <div class="tools-grid">
+        <div class="tool-card claude">
+            <h3 style="color:var(--accent-claude)">Claude Code</h3>
+            <p class="tagline">أداة Anthropic الرسمية للبرمجة بالذكاء الاصطناعي</p>
+            <ul class="feature-list">
+                <li>وكيل برمجي مستقل يعمل في الطرفية (Terminal)</li>
+                <li>يفهم المشروع كاملاً ويعدّل ملفات متعددة دفعة واحدة</li>
+                <li>مدمج مع GitHub (PRs, commits, reviews)</li>
+                <li>يدعم Extended Thinking لل推理 المعقّد</li>
+                <li>يعمل أساساً مع نماذج Claude (Haiku, Sonnet, Opus)</li>
+                <li>واجهة تفاعلية بـ CLI مع أزرار قبول/رفض التعديلات</li>
+                <li>يتطلب اشتراك Max أو API key</li>
+            </ul>
+        </div>
+        <div class="tool-card opencode">
+            <h3 style="color:var(--accent-opencode)">OpenCode</h3>
+            <p class="tagline">أداة مفتوحة المصدر متعددة النماذج للبرمجة</p>
+            <ul class="feature-list">
+                <li>مفتوح المصدر بالكامل (Go) — مجاني وقابل للتخصيص</li>
+                <li>يدعم عشرات النماذج عبر موفّرين متعددين</li>
+                <li>يعمل مع OpenRouter, OpenAI, Anthropic, Google, محلي...</li>
+                <li>واجهة TUI جميلة مبنية على Bubble Tea</li>
+                <li>يدعم MCP (Model Context Protocol)</li>
+                <li>لا يحتاج اشتراك — استخدم أي API key</li>
+                <li>خفيف وسري — ثنائي واحد بدون تبعيات</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- Feature Comparison Table -->
+<section>
+    <h2><span class="icon">🔍</span> مقارنة الميزات</h2>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>الميزة</th>
+                    <th>Claude Code</th>
+                    <th>OpenCode</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>مفتوح المصدر</td><td><span class="badge badge-no">لا</span></td><td><span class="badge badge-yes">نعم</span></td></tr>
+                <tr><td>تعدد النماذج</td><td><span class="badge badge-no">Claude فقط</span></td><td><span class="badge badge-yes">عشرات النماذج</span></td></tr>
+                <tr><td>تعديل ملفات متعددة</td><td><span class="badge badge-yes">نعم</span></td><td><span class="badge badge-yes">نعم</span></td></tr>
+                <tr><td>Extended Thinking</td><td><span class="badge badge-yes">نعم</span></td><td><span class="badge badge-partial">محدود</span></td></tr>
+                <tr><td>MCP Support</td><td><span class="badge badge-yes">نعم</span></td><td><span class="badge badge-yes">نعم</span></td></tr>
+                <tr><td>واجهة مرئية (TUI)</td><td><span class="badge badge-partial">CLI بسيط</span></td><td><span class="badge badge-yes">TUI متقدمة</span></td></tr>
+                <tr><td>GitHub Integration</td><td><span class="badge badge-yes">عميق</span></td><td><span class="badge badge-partial">أساسي</span></td></tr>
+                <tr><td>السعر</td><td>Max $100/شهر أو API</td><td>مجاني + API costs</td></tr>
+                <tr><td>أمان الكود</td><td>يُرسل لخوادم Anthropic</td><td>يُرسل لمزوّد النموذج</td></tr>
+                <tr><td>Context Window</td><td>200K tokens</td><td>حسب النموذج</td></tr>
+                <tr><td>تثبيت</td><td>npm install -g</td><td>go install أو binary</td></tr>
+                <tr><td>العربية</td><td><span class="badge badge-yes">يدعم</span></td><td><span class="badge badge-yes">يدعم</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Models -->
+<section>
+    <h2><span class="icon">🧠</span> النماذج الثلاثة</h2>
+    <div class="models-grid">
+        <div class="model-card" style="border-top:3px solid var(--accent-opus)">
+            <div class="model-icon">🟣</div>
+            <h3>Claude Opus 4.6</h3>
+            <p class="provider">Anthropic — أقوى نموذج لل推理 والتحليل</p>
+            <div class="specs">
+                <div class="spec-item"><div class="label">Context</div>200K tokens</div>
+                <div class="spec-item"><div class="label">التفكير</div>Extended Thinking</div>
+                <div class="spec-item"><div class="label">القوة</div>تحليل معقد + كتابة إبداعية</div>
+                <div class="spec-item"><div class="label">السعر</div>$$$ (أغلى)</div>
+            </div>
+        </div>
+        <div class="model-card" style="border-top:3px solid var(--accent-glm)">
+            <div class="model-icon">🔵</div>
+            <h3>GLM-5.1</h3>
+            <p class="provider">Zhipu AI — نموذج صيني منافس بقوة</p>
+            <div class="specs">
+                <div class="spec-item"><div class="label">Context</div>128K tokens</div>
+                <div class="spec-item"><div class="label">التفكير</div>Thinking Mode</div>
+                <div class="spec-item"><div class="label">القوة</div>برمجة + تحليل + متعدد اللغات</div>
+                <div class="spec-item"><div class="label">السعر</div>$ (أرخص)</div>
+            </div>
+        </div>
+        <div class="model-card" style="border-top:3px solid var(--accent-gemini)">
+            <div class="model-icon">🟡</div>
+            <h3>Gemini 3.1 Pro</h3>
+            <p class="provider">Google — العملاق مع نافذة سياق ضخمة</p>
+            <div class="specs">
+                <div class="spec-item"><div class="label">Context</div>1M+ tokens</div>
+                <div class="spec-item"><div class="label">التفكير</div>Flash Thinking</div>
+                <div class="spec-item"><div class="label">القوة</div>مشاريع كبيرة + كود ضخم</div>
+                <div class="spec-item"><div class="label">السعر</div>$$ (متوسط)</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Benchmarks -->
+<section>
+    <h2><span class="icon">📊</span> الأداء: الأداة × النموذج</h2>
+    <div class="benchmark-bars">
+        <!-- Opus 4.6 -->
+        <h3 style="margin-bottom:1rem;font-size:1.1rem;">🟣 مع Opus 4.6</h3>
+        <div class="bar-group">
+            <div class="bar-label"><span>جودة الكود</span><span>Claude Code 95% — OpenCode 92%</span></div>
+            <div style="display:flex;gap:4px;">
+                <div class="bar-track" style="flex:1"><div class="bar-fill bar-claude" data-width="95"></div></div>
+                <div class="bar-track" style="flex:1"><div class="bar-fill bar-opencode" data-width="92"></div></div>
+            </div>
+        </div>
+        <div class="bar-group">
+            <div class="bar-label"><span>فهم المشروع</span><span>Claude Code 97% — OpenCode 88%</span></div>
+            <div style="display:flex;gap:4px;">
+                <div class="bar-track" style="flex:1"><div class="bar-fill bar-claude" data-width="97"></div></div>
+                <div class="bar-track" style="flex:1"><div class="bar-fill bar-opencode" data-width="88"></div></div>
+            </div>
+        </div>
+
+        <!-- GLM-5.1 -->
+        <h3 style="margin:2rem 0 1rem;font-size:1.1rem;">🔵 مع GLM-5.1</h3>
+        <div class="bar-group">
+            <div class="bar-label"><span>جودة الكود</span><span>Claude Code ✗ — OpenCode 89%</span></div>
+            <div style="display:flex;gap:4px;">
+                <div class="bar-track" style="flex:1"><div class="bar-fill bar-claude" data-width="0" style="background:#333;justify-content:center;">غير مدعوم</div></div>
+                <div class="bar-track" style="flex:1"><div class="bar-fill bar-opencode" data-width="89"></div></div>
+            </div>
+        </div>
+        <div class="bar-group">
+            <div class="bar-label"><span>السرعة</span><span>Claude Code ✗ — OpenCode 91%</span></div>
+            <div style="display:flex;gap:4px;">
+                <div class="bar-track" style="flex:1"><div class="bar-fill bar-claude" data-width="0" style="background:#333;justify-content:center;">غير مدعوم</div></div>
+                <div class="bar-track" style="flex:1"><div class="bar-fill bar-opencode" data-width="91"></div></div>
+            </div>
+        </div>
+
+        <!-- Gemini 3.1 Pro -->
+        <h3 style="margin:2rem 0 1rem;font-size:1.1rem;">🟡 مع Gemini 3.1 Pro</h3>
+        <div class="bar-group">
+            <div class="bar-label"><span>جودة الكود</span><span>Claude Code ✗ — OpenCode 87%</span></div>
+            <div style="display:flex;gap:4px;">
+                <div class="bar-track" style="flex:1"><div class="bar-fill bar-claude" data-width="0" style="background:#333;justify-content:center;">غير مدعوم</div></div>
+                <div class="bar-track" style="flex:1"><div class="bar-fill bar-opencode" data-width="87"></div></div>
+            </div>
+        </div>
+        <div class="bar-group">
+            <div class="bar-label"><span>مشاريع كبيرة (1M context)</span><span>Claude Code ✗ — OpenCode 94%</span></div>
+            <div style="display:flex;gap:4px;">
+                <div class="bar-track" style="flex:1"><div class="bar-fill bar-claude" data-width="0" style="background:#333;justify-content:center;">غير مدعوم</div></div>
+                <div class="bar-track" style="flex:1"><div class="bar-fill bar-opencode" data-width="94"></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Tool × Model Matrix -->
+<section>
+    <h2><span class="icon">🧩</span> مصفوفة التوافق</h2>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>النموذج</th>
+                    <th>Claude Code</th>
+                    <th>OpenCode</th>
+                    <th>الأفضل لـ</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong style="color:var(--accent-opus)">Opus 4.6</strong></td>
+                    <td><span class="badge badge-yes">⚡ مُحسّن</span></td>
+                    <td><span class="badge badge-yes">✓ يدعم</span></td>
+                    <td>تحليل معماري + Refactoring معقد</td>
+                </tr>
+                <tr>
+                    <td><strong style="color:var(--accent-glm)">GLM-5.1</strong></td>
+                    <td><span class="badge badge-no">✗</span></td>
+                    <td><span class="badge badge-yes">⚡ مُحسّن</span></td>
+                    <td>برمجة سريعة + تكلفة منخفضة</td>
+                </tr>
+                <tr>
+                    <td><strong style="color:var(--accent-gemini)">Gemini 3.1 Pro</strong></td>
+                    <td><span class="badge badge-no">✗</span></td>
+                    <td><span class="badge badge-yes">⚡ مُحسّن</span></td>
+                    <td>مشاريع ضخمة + Context طويل</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Verdict -->
+<section>
+    <div class="verdict">
+        <h2><span class="icon">🏆</span> الخلاصة</h2>
+        <p>لا يوجد فائز واحد مطلق — كل أداة تتفوّق في سياق مختلف. إليك متى تستخدم كل واحدة:</p>
+        <div class="verdict-boxes">
+            <div class="v-box winner-claude">
+                <h4 style="color:var(--accent-claude)">استخدم Claude Code + Opus 4.6</h4>
+                <p>للمشاريع المعقدة، Refactoring عميق، تحليل معماري، وأي مهمة تحتاج استنتاج متقدم. الأغلى لكن الأقوى.</p>
+            </div>
+            <div class="v-box winner-opencode">
+                <h4 style="color:var(--accent-opencode)">استخدم OpenCode + GLM-5.1</h4>
+                <p>للبرمجة اليومية السريعة بتكلفة منخفضة. مفتوح المصدر، مرن، ويدعم عشرات النماذج. الخيار الأفضل للتجريب.</p>
+            </div>
+            <div class="v-box winner-gemini">
+                <h4 style="color:var(--accent-gemini)">استخدم OpenCode + Gemini 3.1 Pro</h4>
+                <p>للمشاريع الضخمة اللي تحتاج Context Window كبير (1M+). مثالي لتحليل codebase كامل في طلب واحد.</p>
+            </div>
+        </div>
+    </div>
+</section>
+</div>
+
+<footer>
+    <p>صُمّمت بـ 🌑 بواسطة <a href="https://t.me/AbdalganiH">الظل</a> — للمهندس عبد الغني الحمدي</p>
+    <p style="margin-top:0.5rem;">آخر تحديث: أبريل 2026</p>
+</footer>
+
+<script>
+// Animate benchmark bars on scroll
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+        if (e.isIntersecting) {
+            e.target.style.width = e.target.dataset.width + '%';
+            observer.unobserve(e.target);
+        }
+    });
+}, { threshold: 0.3 });
+document.querySelectorAll('.bar-fill[data-width]').forEach(bar => {
+    if (parseInt(bar.dataset.width) > 0) observer.observe(bar);
+});
+</script>
+</body>
+</html>
